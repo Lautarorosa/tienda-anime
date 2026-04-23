@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Favoritos</title>
+    <link rel="stylesheet" href="{% static 'tienda/estilos.css' %}">
+</head>
+<body>
+
+<header class="navbar producto-nav">
+    <div class="nav-left">
+        <a href="/">← Volver</a>
+    </div>
+
+    <h1 class="logo nav-center">ANIME CORE</h1>
+
+    <div class="nav-right">
+        <span>❤️ Favoritos</span>
+    </div>
+</header>
+
+<section class="productos">
+    <h3>Tus favoritos</h3>
+    <div class="grid" id="listaFavoritos"></div>
+</section>
+
+<script>
+const cont = document.getElementById("listaFavoritos");
+const favs = JSON.parse(localStorage.getItem("favoritos")) || [];
+
+function slugify(texto) {
+    return texto
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replaceAll(" ", "-");
+}
+
+if (favs.length === 0) {
+    cont.innerHTML = "<p>No tenés favoritos aún.</p>";
+} else {
+    favs.forEach(f => {
+        const slug = slugify(f.nombre);
+        const imgEnc = encodeURIComponent(f.imagen);
+
+        cont.innerHTML += `
+            <a href="/producto/${slug}/${imgEnc}/" class="card">
+                <div class="img">
+                    <img src="/static/tienda/imagenes/${f.imagen}">
+                </div>
+                <h4>${f.nombre}</h4>
+            </a>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>

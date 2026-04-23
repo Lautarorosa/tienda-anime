@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar sesión | Anime Core</title>
+    <link rel="stylesheet" href="{% static 'tienda/estilos.css' %}">
+    <style>
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(193,18,31,0.08), transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(0,0,0,0.08), transparent 40%),
+                #121212;
+        }
+
+        .login-card {
+            background: #1a1a1a;
+            color: #f5f5f0;
+            padding: 40px 36px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.6);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .login-card p {
+            font-size: 14px;
+            color: #bbb;
+            margin-bottom: 24px;
+        }
+
+        .login-card form p {
+            text-align: left;
+            margin-bottom: 14px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #111;
+            color: #fff;
+            outline: none;
+        }
+
+        .login-card input:focus {
+            border-color: #c1121f;
+        }
+
+        .login-card button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: #c1121f;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .login-card button:hover {
+            background: #a50f1a;
+            box-shadow: 0 10px 25px rgba(193,18,31,.35);
+            transform: translateY(-2px);
+        }
+
+        .login-back {
+            display: block;
+            margin-top: 16px;
+            color: #aaa;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .login-back:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <h2>ANIME CORE</h2>
+        <p>Iniciá sesión para continuar</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Entrar</button>
+        </form>
+
+        <a href="/" class="login-back">Volver a la tienda</a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ANIME CORE{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<link rel="stylesheet" href="{% static 'tienda/estilos.css' %}">
+{% block extra_css %}{% endblock %}
+```
+
+</head>
+<body>
+
+<!-- ================= MENSAJES ================= -->
+
+{% if messages %} <div class="messages-container">
+{% for message in messages %} <div class="alert {{ message.tags }}">
+{{ message }} </div>
+{% endfor %} </div>
+{% endif %}
+
+<script>
+/* Ocultar mensajes automáticamente */
+setTimeout(() => {
+    const cont = document.querySelector(".messages-container");
+    if (cont) {
+        cont.style.opacity = "0";
+        cont.style.transition = "opacity .5s ease";
+        setTimeout(() => cont.remove(), 500);
+    }
+}, 4000);
+</script>
+
+<!-- ================= TOP BAR ================= -->
+
+<div class="top-bar">
+    HASTA 12 CUOTAS SIN INTERÉS · ENVÍO GRATIS EN COMPRAS MAYORES A $3000
+</div>
+
+<!-- ================= NAVBAR ================= -->
+
+<header class="navbar">
+
+    <!-- LEFT -->
+    <div class="nav-left">
+
+        <a href="{% url 'index' %}" class="nav-link">Inicio</a>
+        <a href="{% url 'index' %}" class="nav-link">Tienda</a>
+        <a href="{% url 'contacto' %}" class="nav-link">Contacto</a>
+
+        <button class="icon-btn" onclick="toggleSearch()" aria-label="Buscar">
+            🔍
+        </button>
+
+    </div>
+
+    <!-- CENTER -->
+    <div class="nav-center">
+        <a href="{% url 'index' %}" class="logo">ANIME CORE</a>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="nav-right">
+
+        <!-- CART -->
+        <a href="{% url 'ver_carrito' %}" class="link-carrito" aria-label="Carrito">
+            🛒
+            {% if user.is_authenticated %}
+                {% with user.carrito.items.count as total_items %}
+                    {% if total_items > 0 %}
+                        <span class="cart-count">{{ total_items }}</span>
+                    {% endif %}
+                {% endwith %}
+            {% endif %}
+        </a>
+
+        <!-- USER -->
+        {% if user.is_authenticated %}
+            <div class="user-menu">
+                <button class="user-btn" onclick="toggleUserMenu()" aria-label="Usuario">
+                    👤
+                </button>
+
+                <div class="user-dropdown" id="userDropdown">
+                    <span class="user-dropdown-name">
+                        {{ user.username }}
+                    </span>
+
+                    <a href="{% url 'mis_compras' %}">
+                        Mis compras
+                    </a>
+
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <a href="{% url 'login' %}" class="nav-link">
+                Iniciar sesión
+            </a>
+        {% endif %}
+
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="search-bar" id="searchBar">
+        <input
+            type="text"
+            id="busqueda"
+            placeholder="Buscar producto..."
+            onkeyup="filtrarProductos()"
+        >
+    </div>
+
+</header>
+
+<!-- ================= CONTENIDO ================= -->
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+    <p>© 2025 Anime Core · Tienda temática de anime</p>
+</footer>
+
+<!-- ================= SCRIPTS ================= -->
+
+<script>
+/* BUSCADOR */
+function toggleSearch(){
+    const bar = document.getElementById("searchBar");
+    bar.style.display = bar.style.display === "block" ? "none" : "block";
+}
+
+function filtrarProductos() {
+    const input = document.getElementById("busqueda");
+    if (!input) return;
+
+    const texto = input.value.toLowerCase();
+
+    document.querySelectorAll(".card").forEach(card => {
+        card.style.display =
+            card.innerText.toLowerCase().includes(texto) ? "" : "none";
+    });
+}
+
+
+/* USER DROPDOWN */
+function toggleUserMenu() {
+    const menu = document.getElementById("userDropdown");
+    if (!menu) return;
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+/* Cerrar menú usuario al hacer clic fuera */
+document.addEventListener("click", function(e) {
+    const menu = document.getElementById("userDropdown");
+    const btn = document.querySelector(".user-btn");
+
+    if (!menu || !btn) return;
+
+    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.style.display = "none";
+    }
+});
+
+
+/* FILTRO ANIME */
+function toggleFiltro() {
+    const menu = document.getElementById("menu-anime");
+    if (!menu) return;
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

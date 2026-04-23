@@ -1,0 +1,59 @@
+{% extends "tienda/base.html" %}
+
+{% block title %}Checkout | Anime Core{% endblock %}
+
+{% block content %}
+<section class="success-wrap">
+    <div class="success-card">
+
+        <h1>Finalizar compra</h1>
+        <p class="subtitle">
+            Elegí cómo querés pagar tu pedido
+        </p>
+
+        <form action="{% url 'registrar_venta' %}" method="post">
+            {% csrf_token %}
+
+            <div class="resumen">
+                <p><strong>Total a pagar:</strong></p>
+                <p class="total">${{ carrito.total }}</p>
+            </div>
+
+            <div class="estado">
+
+                <label>
+                    <input type="radio" name="metodo" value="transferencia" required>
+                    🏦 Transferencia bancaria
+                </label><br><br>
+
+                <label>
+                    <input type="radio" name="metodo" value="paypal">
+                    💳 PayPal
+                </label><br><br>
+
+                <label>
+                    <input type="radio" name="metodo" value="efectivo">
+                    🏪 Efectivo en tienda
+                </label><br><br>
+
+                <label>
+                    <input type="radio" name="metodo" value="crypto">
+                    ₿ Criptomonedas
+                </label>
+
+            </div>
+
+            <div class="acciones" style="margin-top:20px">
+                <button type="submit" class="btn-main">
+                    Confirmar compra
+                </button>
+                <a href="{% url 'ver_carrito' %}" class="btn-sec">
+                    Volver al carrito
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</section>
+{% endblock %}

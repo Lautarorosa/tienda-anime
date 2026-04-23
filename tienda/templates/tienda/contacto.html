@@ -1,0 +1,28 @@
+{% extends "tienda/base.html" %}
+
+{% block title %}Contacto | Anime Core{% endblock %}
+
+{% block content %}
+<section class="wrap">
+    <h1>Contacto</h1>
+
+    <p>¿Tenés dudas o consultas? Escribinos 👇</p>
+
+    <form method="post" class="card" style="max-width:500px">
+        {% csrf_token %}
+
+        <label>Nombre</label>
+        <input type="text" name="nombre" required>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>Mensaje</label>
+        <textarea name="mensaje" rows="5" required></textarea>
+
+        <button type="submit" class="btn-main">
+            Enviar mensaje
+        </button>
+    </form>
+</section>
+{% endblock %}

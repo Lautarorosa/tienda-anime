@@ -1,0 +1,70 @@
+{% extends "tienda/base.html" %}
+
+{% block title %}Compra realizada | Anime Core{% endblock %}
+
+{% block content %}
+<section class="success-wrap">
+    <div class="success-card">
+
+        <div class="success-icon">🎉</div>
+
+        <h1>Compra registrada</h1>
+        <p class="subtitle">
+            Gracias por comprar en <strong>Anime Core</strong>
+        </p>
+
+        <div class="resumen">
+            <p><strong>Orden #{{ venta.id }}</strong></p>
+            <p>Método de pago: {{ venta.get_metodo_pago_display }}</p>
+            <p class="total">Total: ${{ venta.total }}</p>
+        </div>
+
+        <div class="estado">
+            {% if venta.metodo_pago == "transferencia" %}
+                <p class="warning">
+                    ⏳ Pago pendiente de confirmación
+                </p>
+                <p class="detalle">
+                    Transferí a <strong>BROU – Cuenta 12345678</strong><br>
+                    y enviá el comprobante.
+                </p>
+
+            {% elif venta.metodo_pago == "paypal" %}
+                <p class="warning">
+                    ⏳ Pago pendiente
+                </p>
+                <p class="detalle">
+                    Te enviaremos el link de pago a tu correo.
+                </p>
+
+            {% elif venta.metodo_pago == "efectivo" %}
+                <p class="ok">
+                    ✔ Pedido reservado
+                </p>
+                <p class="detalle">
+                    Podés retirar y pagar en tienda.
+                </p>
+
+            {% elif venta.metodo_pago == "crypto" %}
+                <p class="warning">
+                    ⏳ Esperando confirmación blockchain
+                </p>
+                <p class="detalle">
+                    Wallet: <strong>0xA3F…B91</strong><br>
+                    Enviá el hash de la transacción.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="acciones">
+            <a href="{% url 'mis_compras' %}" class="btn-sec">
+                Ver mis compras
+            </a>
+            <a href="/" class="btn-main">
+                Seguir comprando
+            </a>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

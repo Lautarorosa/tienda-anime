@@ -1,0 +1,72 @@
+{% extends "tienda/base.html" %}
+{% load static %}
+
+{% block title %}Tu carrito | Anime Core{% endblock %}
+
+{% block content %}
+
+<div class="wrap">
+    <h1>Tu carrito</h1>
+
+```
+{% if carrito.items.exists %}
+
+    <div class="item header">
+        <span></span>
+        <span>Producto</span>
+        <span>Precio</span>
+        <span>Cant.</span>
+        <span>Subtotal</span>
+        <span></span>
+    </div>
+
+    {% for item in carrito.items.all %}
+        <div class="item">
+            <img src="{% static 'tienda/imagenes/' %}{{ item.producto.imagen }}" alt="">
+
+            <span>{{ item.producto.nombre }}</span>
+
+            <span>${{ item.producto.precio_final }}</span>
+
+            <span>{{ item.cantidad }}</span>
+
+            <span>${{ item.subtotal }}</span>
+
+            <!-- ELIMINAR (POST SEGURO) -->
+            <form action="{% url 'quitar_del_carrito' item.producto.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="remove">✕</button>
+            </form>
+        </div>
+    {% endfor %}
+
+    <div class="resumen">
+        <div class="total">
+            Total: ${{ carrito.total }}
+        </div>
+
+        <div class="acciones">
+            <a href="{% url 'checkout' %}" class="btn-main">
+                Finalizar compra
+            </a>
+
+            <a href="{% url 'index' %}" class="btn-sec">
+                Seguir comprando
+            </a>
+        </div>
+    </div>
+
+{% else %}
+    <div class="vacio">
+        Tu carrito está vacío.
+    </div>
+
+    <a href="{% url 'index' %}" class="btn-sec" style="margin-top:16px;display:inline-block;">
+        Volver a la tienda
+    </a>
+{% endif %}
+```
+
+</div>
+
+{% endblock %}

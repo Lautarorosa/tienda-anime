@@ -1,0 +1,74 @@
+{% extends "tienda/base.html" %}
+{% load static %}
+
+{% block title %}Anime Core | Inicio{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+
+<section class="categoria-hero">
+    <div class="categoria-content">
+        <h2>Bienvenido a Anime Core</h2>
+        <p>Figuras, dioramas y accesorios premium de anime</p>
+
+```
+    <a href="{% url 'tienda' %}" class="btn-main">
+        Explorar tienda
+    </a>
+</div>
+```
+
+</section>
+
+<!-- PRODUCTOS DESTACADOS -->
+
+<section class="productos productos-full">
+    <h3>Productos destacados</h3>
+
+```
+<div class="grid">
+
+    {% if productos %}
+        {% for producto in productos %}
+            <div class="card">
+
+                <a href="{% url 'producto' producto.id %}">
+                    <div class="img">
+                        <img src="{% static 'tienda/imagenes/' %}{{ producto.imagen }}"
+                             alt="{{ producto.nombre }}">
+                    </div>
+                </a>
+
+                <h4>{{ producto.nombre }}</h4>
+
+                <div class="precio-box">
+                    <span class="precio-final">
+                        ${{ producto.precio_final }}
+                    </span>
+                </div>
+
+                <a href="{% url 'producto' producto.id %}" class="btn-card">
+                    Ver producto
+                </a>
+
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-productos">
+            No hay productos disponibles.
+        </p>
+    {% endif %}
+
+</div>
+
+<div style="text-align:center; margin-top: 30px;">
+    <a href="{% url 'tienda' %}" class="btn-main">
+        Ver catálogo completo
+    </a>
+</div>
+```
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "tienda/base.html" %}
+{% load static %}
+
+{% block title %}Anime Core | Tienda{% endblock %}
+
+{% block content %}
+
+<section class="categoria-hero">
+    <div class="categoria-content">
+        <h2>Personalizables</h2>
+        <p>Diseños únicos en remeras, tazas, botellas y más</p>
+    </div>
+</section>
+
+<section class="productos productos-full">
+    <h3>Productos</h3>
+<div class="filtro-anime">
+    <button onclick="toggleFiltro()" class="btn-filtro">
+        ☰ Filtrar por Anime
+    </button>
+
+    <div id="menu-anime" class="menu-anime">
+        <a href="{% url 'index' %}"
+           class="{% if not anime_seleccionado %}activo{% endif %}">
+            Todos
+        </a>
+
+        {% for anime in animes %}
+            <a href="?anime={{ anime }}"
+               class="{% if anime == anime_seleccionado %}activo{% endif %}">
+                {{ anime }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+    <div class="grid">
+
+        {% if productos %}
+            {% for producto in productos %}
+                <div class="card">
+
+                    <a href="{% url 'producto' producto.id %}">
+                       <div class="img">
+    <img src="{% static 'tienda/imagenes/' %}{{ producto.imagen }}"
+         alt="{{ producto.nombre }}">
+</div>
+
+                    </a>
+
+                    <h4>{{ producto.nombre }}</h4>
+
+                    <div class="precio-box">
+                        {% if producto.tiene_descuento %}
+                            <span class="precio-original">
+                                ${{ producto.precio }}
+                            </span>
+                            <span class="precio-final">
+                                ${{ producto.precio_final }}
+                            </span>
+                        {% else %}
+                            <span class="precio-final">
+                                ${{ producto.precio_final }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'agregar_al_carrito' producto.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-card">
+                                🛒 Agregar al carrito
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="login-link">
+                            Iniciá sesión para comprar
+                        </a>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-productos">
+                No hay productos disponibles por el momento.
+            </p>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

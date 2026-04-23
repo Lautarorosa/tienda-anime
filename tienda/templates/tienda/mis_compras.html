@@ -1,0 +1,54 @@
+{% extends "tienda/base.html" %}
+
+{% block title %}Mis compras | Anime Core{% endblock %}
+
+{% block content %}
+<section class="productos">
+    <h3>Mis compras</h3>
+
+    {% if ventas %}
+        <div class="grid">
+            {% for venta in ventas %}
+                <div class="card" style="text-align:left;padding:18px">
+
+                    <!-- ORDEN -->
+                    <small style="opacity:.6">Orden #{{ venta.id }}</small>
+
+                    <!-- TOTAL -->
+                    <h2 style="margin:6px 0;color:#c1121f">
+                        ${{ venta.total }}
+                    </h2>
+
+                    <!-- ESTADO -->
+{% if venta.estado == "pagado" %}
+    <span style="color:#1a7f37;font-weight:600">✔ Pagado</span>
+{% elif venta.estado == "pendiente" %}
+    <span style="color:#c05621;font-weight:600">⏳ Pendiente</span>
+{% elif venta.estado == "cancelado" %}
+    <span style="color:#999;font-weight:600">✖ Cancelado</span>
+{% elif venta.estado == "entregado" %}
+    <span style="color:#2563eb;font-weight:600">📦 Entregado</span>
+{% endif %}
+
+
+                    <!-- INFO -->
+                    <p style="margin-top:10px;font-size:.9rem;opacity:.8">
+                        {{ venta.fecha|date:"d/m/Y H:i" }} ·
+                        {{ venta.get_metodo_pago_display }}
+                    </p>
+
+                    <!-- ACCIÓN -->
+                    <a href="#"
+                       class="btn btn-primary"
+                       style="margin-top:14px;font-size:.85rem">
+                        Ver detalle
+                    </a>
+
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No tenés compras registradas.</p>
+    {% endif %}
+</section>
+{% endblock %}

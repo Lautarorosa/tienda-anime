@@ -1,0 +1,202 @@
+{% extends "tienda/base.html" %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }} | ANIME CORE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'tienda/producto.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="producto-detalle">
+    <div class="producto-layout">
+
+        <!-- IMAGEN -->
+        <div class="producto-imagen">
+            <img id="imgPrincipal"
+                 src="{% static 'tienda/imagenes/' %}{{ producto.imagen }}"
+                 class="img-principal">
+
+            <div class="miniaturas">
+                <img src="{% static 'tienda/imagenes/' %}{{ producto.imagen }}"
+                     onclick="cambiarImg(this)">
+            </div>
+        </div>
+
+
+        <!-- INFO -->
+        <div class="producto-info">
+
+            <span class="categoria-badge">
+                {{ producto.categoria.nombre }}
+            </span>
+
+            <h1>{{ producto.nombre }}</h1>
+
+            {% if producto.descripcion %}
+                <div class="descripcion">
+                    {{ producto.descripcion|linebreaks }}
+                </div>
+            {% else %}
+                <div class="descripcion">
+                    Figura coleccionable premium inspirada en el universo del anime.
+                </div>
+            {% endif %}
+
+            <div class="precio-box-grande">
+                <span class="precio-final">
+                    ${{ producto.precio_final }}
+                </span>
+
+                {% if producto.descuento %}
+                    <span class="descuento-badge">
+                        -{{ producto.descuento }}%
+                    </span>
+                {% endif %}
+            </div>
+
+            {% if producto.stock > 0 %}
+                <p class="stock-ok">✔ Stock disponible ({{ producto.stock }} unidades)</p>
+            {% else %}
+                <p class="stock-no">✖ Sin stock disponible</p>
+            {% endif %}
+
+            <p class="envio">🚚 Envío en 24/48 hs</p>
+
+            <div class="acciones-producto">
+                {% if user.is_authenticated and producto.stock > 0 %}
+
+                    <button class="btn-comprar"
+                        onclick="abrirCompra(
+                            '{{ producto.nombre|escapejs }}',
+                            '{{ producto.precio_final }}',
+                            '{% static 'tienda/imagenes/' %}{{ producto.imagen }}'
+                        )">
+                        ⚡ Comprar ahora
+                    </button>
+
+                    <form action="{% url 'agregar_al_carrito' producto.id %}" method="post">
+                        {% csrf_token %}
+                        <button class="btn-carrito">🛒 Agregar al carrito</button>
+                    </form>
+
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="btn-comprar">
+                        Iniciar sesión para comprar
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <!-- DETALLES -->
+        <div class="producto-extra">
+            <h3>Especificaciones</h3>
+            <ul>
+                {% if producto.altura_cm %}
+                    <li>📏 Altura: {{ producto.altura_cm }} cm</li>
+                {% endif %}
+
+                {% if producto.material %}
+                    <li>🧱 Material: {{ producto.material }}</li>
+                {% endif %}
+
+                {% if producto.pintado_a_mano %}
+                    <li>🎨 Pintado a mano</li>
+                {% endif %}
+
+                {% if producto.incluye_caja %}
+                    <li>📦 Incluye caja original</li>
+                {% endif %}
+            </ul>
+
+            <div class="rating">
+                ⭐⭐⭐⭐⭐ <span>4.9 (38 reseñas)</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- MODAL COMPRA -->
+
+<div id="modalCompra" class="modal hidden">
+    <div class="modal-card">
+        <h3>Finalizar compra</h3>
+
+        <div class="producto-resumen">
+            <img id="modalImg">
+            <div>
+                <strong id="modalNombre"></strong>
+                <p>$<span id="modalPrecio"></span></p>
+            </div>
+        </div>
+
+        <label>Cantidad</label>
+        <input type="number" id="modalCantidad" value="1" min="1">
+
+        <p class="total">
+            Total: $<span id="modalTotal"></span>
+        </p>
+
+        <form action="{% url 'registrar_venta' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="modo" value="directo">
+            <input type="hidden" name="producto_id" value="{{ producto.id }}">
+            <input type="hidden" name="cantidad" id="inputCantidad">
+            <input type="hidden" name="total" id="inputTotal">
+
+            <p class="metodo-titulo">Método de pago</p>
+            <div class="metodos-pago">
+                <label><input type="radio" name="metodo" value="transferencia" required> 🏦 Transferencia bancaria</label>
+                <label><input type="radio" name="metodo" value="paypal"> 💳 PayPal</label>
+                <label><input type="radio" name="metodo" value="efectivo"> 🏪 Efectivo en tienda</label>
+                <label><input type="radio" name="metodo" value="crypto"> ₿ Criptomonedas</label>
+            </div>
+
+            <button class="btn-comprar full">Confirmar compra</button>
+        </form>
+
+        <button class="btn-cerrar" onclick="cerrarModal()">Seguir mirando</button>
+    </div>
+</div>
+<script>
+function abrirCompra(nombre, precio, img) {
+
+    const modal = document.getElementById("modalCompra");
+
+    document.getElementById("modalNombre").textContent = nombre;
+    document.getElementById("modalPrecio").textContent = precio;
+    document.getElementById("modalImg").src = img;
+
+    document.getElementById("modalCantidad").value = 1;
+    document.getElementById("modalTotal").textContent = precio;
+
+    document.getElementById("inputCantidad").value = 1;
+    document.getElementById("inputTotal").value = precio;
+
+    modal.classList.remove("hidden");
+}
+
+function cerrarModal() {
+    document.getElementById("modalCompra").classList.add("hidden");
+}
+
+/* ACTUALIZAR TOTAL */
+
+document.getElementById("modalCantidad")?.addEventListener("input", function() {
+
+    const cantidad = parseInt(this.value) || 1;
+    const precio = parseFloat(
+        document.getElementById("modalPrecio").textContent
+    );
+
+    const total = cantidad * precio;
+
+    document.getElementById("modalTotal").textContent = total.toFixed(2);
+    document.getElementById("inputCantidad").value = cantidad;
+    document.getElementById("inputTotal").value = total.toFixed(2);
+});
+</script>
+{% endblock %}
